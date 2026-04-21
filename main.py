@@ -5,10 +5,6 @@ from sklearn.metrics import cohen_kappa_score
 pd.set_option('display.max_columns', 20)
 pd.set_option('display.width', 120)
 
-
-# ═══════════════════════════════════════════════════════════════════
-# 0. LOAD DATA
-# ═══════════════════════════════════════════════════════════════════
 gpt4o    = pd.read_csv('autoqa_output_gpt4o_240.csv')
 gpt51    = pd.read_csv('autoqa_output_gpt51_240.csv')
 outcomes = pd.read_csv('outcomes_240.csv')
@@ -23,10 +19,6 @@ print(f"Loaded: {len(gpt4o)} lessons | {len(outcomes)} outcomes records")
 print(f"Base rate next_lesson_attended : {outcomes['next_lesson_attended'].mean():.3f}")
 print(f"Base rate m1_retained          : {outcomes['m1_retained'].mean():.3f}\n")
 
-
-# ═══════════════════════════════════════════════════════════════════
-# BLOCK 1 — RELIABILITY
-# ═══════════════════════════════════════════════════════════════════
 
 print("=" * 68)
 print("BLOCK 1 — RELIABILITY: Agreement & Cohen's κ (all 16 items)")
@@ -65,20 +57,6 @@ for col in items:
 
 rel_df = pd.DataFrame(reliability)
 
-
-print("=" * 68)
-print("TASK 3 — REWRITTEN RUBRIC ITEMS")
-print("=" * 68)
-
-
-
-# ═══════════════════════════════════════════════════════════════════
-# BLOCK 2 — PREDICTIVE USEFULNESS
-# ═══════════════════════════════════════════════════════════════════
-
-print("=" * 68)
-print("BLOCK 2 — PREDICTIVE USEFULNESS")
-print("=" * 68)
 
 print(f"\nBase rates: NLA = {outcomes['next_lesson_attended'].mean():.3f}  "
       f"M1 = {outcomes['m1_retained'].mean():.3f}\n")
@@ -122,16 +100,11 @@ for col in items:
 
 pred_df = pd.DataFrame(predictive)
 
-# ── TOP SIGNALS ──────────────────────────────────────────────────
 print("\n=== TOP SIGNALS: κ ≥ 0.40 AND consistent direction across models ===\n")
 top = (pred_df[(pred_df['kappa'] >= 0.4) & (pred_df['consistent'] == '✓')]
        .sort_values('cor_4o_nla', ascending=False))
 print(top[['item', 'kappa', 'cor_4o_nla', 'cor_4o_m1', 'cor_51_nla', 'cor_51_m1']].to_string(index=False))
 
-
-print("\n" + "=" * 68)
-print("TASK 4 — DEEP DIVE: MOST PROMISING SIGNALS")
-print("=" * 68)
 
 for item_n, label in [(3, "Revision of Previous Class"), (14, "Student-led Wrap-Up")]:
     col = f'item_{item_n}_answer'
